@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
    <title>NEXUS OS // Hyper-Speed Crystal Edition</title>
@@ -23,6 +26,27 @@
     }
   </script>
   <style>
+    /* Estilos para la tarjeta de archivo descargable estilo ChatGPT */
+  .nexus-file-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e1e24;
+    border: 1px solid #33333d;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    max-width: 400px;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+  .nexus-file-info { display: flex; flex-direction: column; overflow: hidden; }
+  .nexus-file-link { color: #60a5fa; text-decoration: none; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nexus-file-link:hover { text-decoration: underline; }
+  .nexus-file-type { font-size: 11px; color: #9ca3af; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  .nexus-download-btn { background: #2b2b36; border: 1px solid #454554; color: #ffffff; border-radius: 8px; padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 12px; text-decoration: none; transition: background 0.2s; }
+  .nexus-download-btn:hover { background: #3b3b4a; }
     body {
       background: linear-gradient(135deg, #050924 0%, #100b34 45%, #210d47 82%, #0d0626 100%);
       background-attachment: fixed;
@@ -1878,5 +1902,9 @@
     </div>
   </div>
 </script>
+// Dentro de tu función sendMessage(), antes de enviar a la IA, añades esto:
+if (detectarYGenerarArchivo(textoUsuario)) {
+  return; // Si detecta que pediste un PDF/Word/Excel, genera la tarjeta y corta la ejecución normal
+}
 </body>
 </html>
