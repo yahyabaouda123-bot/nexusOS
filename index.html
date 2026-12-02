@@ -1902,5 +1902,117 @@
     </div>
   </div>
 </script>
+<!-- ========================================== -->
+<!-- MÓDULO AISLADO: GENERACIÓN LOCAL DE ARCHIVOS -->
+<!-- ========================================== -->
+
+<!-- 1. Librerías CDN necesarias (van en el <head>) -->
+<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- 2. Estilos CSS para la tarjeta interactiva de descarga -->
+<style>
+  .nexus-file-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e1e24;
+    border: 1px solid #33333d;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    max-width: 400px;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+  .nexus-file-info { display: flex; flex-direction: column; overflow: hidden; }
+  .nexus-file-link { color: #60a5fa; text-decoration: none; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nexus-file-link:hover { text-decoration: underline; }
+  .nexus-file-type { font-size: 11px; color: #9ca3af; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  .nexus-download-btn { background: #2b2b36; border: 1px solid #454554; color: #ffffff; border-radius: 8px; padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 12px; text-decoration: none; transition: background 0.2s; }
+  .nexus-download-btn:hover { background: #3b3b4a; }
+</style>
+
+<!-- 3. Lógica JavaScript de generación y conexión automática -->
+<script>
+  function mostrarTarjetaDescarga(blob, nombreArchivo, tipoEtiqueta) {
+    const urlLocal = URL.createObjectURL(blob);
+    const contenedorChat = document.getElementById('chat-messages');
+    
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "nexus-file-card";
+    tarjeta.innerHTML = `
+      <div class="nexus-file-info">
+        <a href="${urlLocal}" target="_blank" class="nexus-file-link">📄 ${nombreArchivo}</a>
+        <span class="nexus-file-type">${tipoEtiqueta}</span>
+      </div>
+      <a href="${urlLocal}" download="${nombreArchivo}" class="nexus-download-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Descargar
+      </a>
+    `;
+    contenedorChat.appendChild(tarjeta);
+    contenedorChat.scrollTop = contenedorChat.scrollHeight;
+  }
+
+  function detectarYGenerarArchivo(textoMensaje) {
+    const t = textoMensaje.toLowerCase();
+
+    if (t.includes('pdf') || t.includes('contrato') || t.includes('acuerdo')) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(16);
+      doc.text("Nexus OS - Documento Confidencial", 15, 20);
+      doc.setFontSize(12);
+      doc.text(`Petición: ${textoMensaje}`, 15, 35);
+      const blob = doc.output("blob");
+      mostrarTarjetaDescarga(blob, "Documento_Confidencial.pdf", "Documento PDF • 100% Local");
+      return true;
+    } 
+    else if (t.includes('word') || t.includes('docx')) {
+      window.docx.Packer.toBlob(new window.docx.Document({
+        sections: [{ children: [
+          new window.docx.Paragraph({ children: [new window.docx.TextRun({ text: "Nexus OS - Informe Comercial", bold: true, size: 28 })] }),
+          new window.docx.Paragraph({ children: [new window.docx.TextRun({ text: `\nDetalles: ${textoMensaje}`, size: 22 })] })
+        ] }]
+      })).then(blob => {
+        mostrarTarjetaDescarga(blob, "Informe_Comercial.docx", "Microsoft Word • Local");
+      });
+      return true;
+    } 
+    else if (t.includes('excel') || t.includes('xlsx') || t.includes('hoja')) {
+      const datos = [["Concepto", "Detalle"], ["Petición", textoMensaje], ["Estado", "Protegido localmente"]];
+      const hoja = XLSX.utils.aoa_to_sheet(datos);
+      const libro = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(libro, hoja, "Datos");
+      const blob = new Blob([XLSX.write(libro, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      mostrarTarjetaDescarga(blob, "Resumen_Financiero.xlsx", "Excel • Local");
+      return true;
+    }
+    return false;
+  }
+
+  // Conexión directa con tu función sendMessage() existente sin modificarla
+  if (typeof window.sendMessage === 'function') {
+    const sendMessageOriginal = window.sendMessage;
+    window.sendMessage = async function(...args) {
+      const input = document.getElementById('chat-input');
+      const text = input ? input.value.trim() : '';
+
+      if (text && detectarYGenerarArchivo(text)) {
+        input.value = '';
+        if (typeof appendMessage === 'function') {
+          appendMessage('user', text);
+          appendMessage('ai', 'Listo, ya tienes tu archivo generado y preparado para descargar aquí abajo.');
+        }
+        return;
+      }
+
+      return sendMessageOriginal.apply(this, args);
+    };
+  }
+</script>
 </body>
 </html>
